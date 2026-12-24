@@ -4,8 +4,6 @@ import { z } from "zod";
 
 import { buildStartReply } from "@/lib/telegram-bot";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
-
 const updateSchema = z.object({
   update_id: z.number(),
   message: z
@@ -33,16 +31,19 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const lovableApiKey = process.env["LOVABLE_API_KEY"];
+        // Lovable hosting derives the secret from the Telegram connection; other hosts (Railway) set it directly.
         const telegramApiKey = process.env["TELEGRAM_API_KEY"];
-        if (!lovableApiKey || !telegramApiKey) {
-          console.error("Telegram webhook: LOVABLE_API_KEY or TELEGRAM_API_KEY is not configured");
+        const expectedSecret =
+          process.env["TELEGRAM_WEBHOOK_SECRET"] ??
+          (telegramApiKey ? deriveWebhookSecret(telegramApiKey) : undefined);
+        if (!expectedSecret) {
+          console.error("Telegram webhook: no webhook secret is configured");
           return new Response("Not configured", { status: 500 });
         }
 
         // Only Telegram knows the secret registered with setWebhook.
         const actualSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") ?? "";
-        if (!safeEqual(actualSecret, deriveWebhookSecret(telegramApiKey))) {
+        if (!safeEqual(actualSecret, expectedSecret)) {
           return new Response("Unauthorized", { status: 401 });
         }
 
@@ -54,26 +55,13 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
         }
 
         const reply = buildStartReply({
-          appUrl: new URL(request.url).origin,
+          appUrl: process.env["MINI_APP_URL"] ?? new URL(request.url).origin,
           ...(message.from?.first_name ? { firstName: message.from.first_name } : {}),
           ...(message.from?.language_code ? { languageCode: message.from.language_code } : {}),
         });
 
-        const response = await fetch(`${GATEWAY_URL}/sendMessage`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${lovableApiKey}`,
-            "X-Connection-Api-Key": telegramApiKey,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ chat_id: message.chat.id, ...reply }),
-        });
-        if (!response.ok) {
-          // Answer 200 anyway so Telegram does not retry the same update forever.
-          console.error(`Telegram sendMessage failed [${response.status}]: ${await response.text()}`);
-        }
-
-        return Response.json({ ok: true });
+        // Answer inside the webhook response itself: Telegram sends the message, so no bot token is needed here.
+        return Response.json({ method: "sendMessage", chat_id: message.chat.id, ...reply });
       },
     },
   },
