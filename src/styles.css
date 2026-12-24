@@ -401,37 +401,41 @@ h2 { margin-bottom: 0; font-size: 17px; line-height: 1.25; letter-spacing: -.35p
 .tb-stage-slots i.filled { background: var(--tb-lime); box-shadow: 0 0 8px color-mix(in srgb, var(--tb-lime) 20%, transparent); }
 .tb-stage-status { width: 40px; color: var(--tb-muted); font-size: 8px; text-align: right; }
 
-/* ---- Chalkboard view of a board ---- */
-.tb-board-detail { width: min(100%, 700px); }
-.tb-chalk { container-type: inline-size; margin-top: 16px; padding: 7px; border-radius: 14px; background: linear-gradient(135deg, var(--tb-board-frame), color-mix(in srgb, var(--tb-board-frame) 72%, #000)); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
-.tb-chalk-surface { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "title title" "r r" "cl cr" "bl br" "gl gr" "cap cap"; gap: 12px 10px; padding: 14px 10px; border-radius: 8px; color: var(--tb-chalk); background: radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--tb-chalk) 9%, var(--tb-board)), var(--tb-board) 55%, color-mix(in srgb, var(--tb-board) 82%, #000)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), inset 0 0 40px rgba(0,0,0,.28); }
-.tb-chalk-title { grid-area: title; justify-self: center; max-width: 100%; padding: 8px 18px; overflow: hidden; border-radius: 9px; background: var(--tb-banner); color: var(--tb-note-text); font-size: 14px; font-weight: 900; letter-spacing: -.2px; text-align: center; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 5px 0 rgba(0,0,0,.18); }
-.tb-chalk-group { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
-.tb-chalk-label { padding: 2px 8px; border-radius: 4px; background: rgba(0,0,0,.42); color: var(--tb-chalk); font-size: 9px; font-weight: 700; letter-spacing: .04em; }
-.tb-chalk-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 8px; width: 100%; }
-.tb-chalk-givers .tb-chalk-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 58px)); }
-.tb-note { position: relative; width: 58px; min-width: 0; padding: 9px 4px 6px; display: grid; justify-items: center; gap: 4px; border-radius: 3px; color: var(--tb-note-text); box-shadow: 0 5px 9px rgba(0,0,0,.3); transform: rotate(-2deg); }
+/* ---- Chalkboard view of a board (sizes in cqw so it scales like a picture) ---- */
+.tb-board-detail { width: min(100%, 760px); }
+.tb-chalk-scroll { margin-top: 16px; overflow-x: auto; border-radius: 12px; }
+.tb-chalk { container-type: inline-size; width: 100%; }
+.tb-chalk-zoomed { width: 210%; }
+.tb-chalk-frame { padding: 1.5cqw; border-radius: 1.4cqw; background: linear-gradient(135deg, color-mix(in srgb, var(--tb-board-frame) 88%, #fff), var(--tb-board-frame) 45%, color-mix(in srgb, var(--tb-board-frame) 70%, #000)); box-shadow: inset 0 0 0 .25cqw color-mix(in srgb, var(--tb-board-frame) 60%, #000); }
+.tb-chalk-surface { position: relative; display: grid; grid-template-columns: 13fr 13fr 13fr 17fr 13fr 13fr 13fr; grid-template-rows: auto 1fr auto; grid-template-areas: "gl title title title title title gr" "gl bl cl r cr br gr" "gl . cap cap cap . gr"; gap: 1.6cqw 1cqw; align-items: center; padding: 2.2cqw 1.4cqw 2.4cqw; border-radius: .5cqw; color: var(--tb-chalk); background: radial-gradient(90% 70% at 30% 25%, color-mix(in srgb, var(--tb-chalk) 10%, var(--tb-board)), transparent 70%), radial-gradient(70% 60% at 75% 80%, color-mix(in srgb, var(--tb-chalk) 6%, var(--tb-board)), transparent 70%), linear-gradient(160deg, var(--tb-board), color-mix(in srgb, var(--tb-board) 80%, #000)); box-shadow: inset 0 0 0 .3cqw rgba(0,0,0,.3), inset 0 0 6cqw rgba(0,0,0,.35); }
+.tb-chalk-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--tb-chalk); stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.tb-chalk-title { grid-area: title; justify-self: center; max-width: 100%; padding: 1.5cqw 6cqw 1.5cqw 4.5cqw; overflow: hidden; border-radius: 1.2cqw; background: var(--tb-banner); color: var(--tb-note-text); font-size: 3.2cqw; font-weight: 900; line-height: 1.15; text-align: center; text-overflow: ellipsis; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 100% 22%, 96.5% 22%, 96.5% 40%, 100% 40%, 100% 60%, 96.5% 60%, 96.5% 78%, 100% 78%, 100% 100%, 0 100%); }
+.tb-chalk-group { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1.2cqw; }
+.tb-chalk-givers { align-self: start; }
+.tb-chalk-label { padding: .35cqw 1.1cqw; border-radius: .3cqw; background: rgba(0,0,0,.6); color: #fff; font-size: 2.1cqw; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.tb-chalk-notes { display: flex; flex-direction: column; align-items: center; gap: 1.7cqw; }
+.tb-note { position: relative; width: 11.4cqw; min-width: 0; padding: 1.7cqw .7cqw 1cqw; display: grid; justify-items: center; gap: .7cqw; border-radius: .4cqw; color: var(--tb-note-text); box-shadow: 0 .8cqw 1.4cqw rgba(0,0,0,.32); transform: rotate(-2deg); }
 .tb-note:nth-child(even) { transform: rotate(2deg); }
-.tb-note::before { content: ""; position: absolute; top: -5px; left: 50%; width: 22px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--tb-chalk) 55%, transparent); transform: translateX(-50%) rotate(-6deg); }
-.tb-note-giver { background: var(--tb-note-giver); }
+.tb-note::before { content: ""; position: absolute; top: -.9cqw; left: -1cqw; width: 4.2cqw; height: 1.5cqw; background: color-mix(in srgb, var(--tb-blue) 70%, var(--tb-chalk)); opacity: .9; transform: rotate(-32deg); }
+.tb-note-giver { background: linear-gradient(var(--tb-note-giver), color-mix(in srgb, var(--tb-note-giver) 86%, #000)); }
+.tb-note-giver::after { content: ""; position: absolute; top: .35cqw; left: 1cqw; right: 1cqw; height: .7cqw; background: repeating-linear-gradient(90deg, var(--tb-note-text) 0 .3cqw, transparent .3cqw .95cqw); opacity: .5; }
 .tb-note-builder { background: var(--tb-note-builder); }
 .tb-note-creator { background: var(--tb-note-creator); }
-.tb-note-receiver { width: 84px; padding: 12px 6px 9px; background: var(--tb-note-receiver); transform: rotate(-1deg); }
-.tb-note-number { display: grid; place-items: center; width: 19px; height: 19px; border: 2px solid currentColor; border-radius: 50%; font-size: 10px; font-weight: 900; line-height: 1; }
-.tb-note-name { width: 100%; padding: 2px 3px; overflow: hidden; border-radius: 2px; background: rgba(255,255,255,.82); color: #10151c; font-size: 9px; font-weight: 800; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-.tb-note-empty { opacity: .62; }
-.tb-note-empty .tb-note-name { background: rgba(255,255,255,.4); color: transparent; }
-.tb-note-you { outline: 2px solid var(--tb-chalk); outline-offset: 2px; opacity: 1; }
-.tb-note-role { font-size: 9px; font-weight: 800; }
-.tb-chalk-caption { grid-area: cap; margin: 2px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--tb-banner); color: var(--tb-note-text); font-size: 10px; font-weight: 700; line-height: 1.35; text-align: center; }
-.tb-chalk-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; color: var(--tb-muted); font-size: 10px; }
+.tb-note-builder::before, .tb-note-creator::before, .tb-note-receiver::before { left: 50%; top: -.8cqw; background: color-mix(in srgb, var(--tb-note-creator) 55%, var(--tb-chalk)); transform: translateX(-50%) rotate(-5deg); }
+.tb-note-receiver { width: 15.5cqw; padding: 2.6cqw 1cqw 2.2cqw; gap: 1.2cqw; background: var(--tb-note-receiver); transform: rotate(-3deg); }
+.tb-note-number { display: grid; place-items: center; width: 3.7cqw; height: 3.7cqw; border: .45cqw solid currentColor; border-radius: 50%; font-size: 2.1cqw; font-weight: 900; line-height: 1; }
+.tb-note-name { width: 100%; padding: .35cqw .3cqw; overflow: hidden; border-radius: .2cqw; background: rgba(255,255,255,.88); color: #10151c; font-size: 2.2cqw; font-weight: 800; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.tb-note-empty .tb-note-name { background: rgba(255,255,255,.55); color: transparent; }
+.tb-note-you .tb-note-name { background: var(--tb-note-receiver); color: #fff; }
+.tb-note-role { color: #fff; font-size: 2.1cqw; font-weight: 700; line-height: 1.1; text-align: center; }
+.tb-chalk-caption { grid-area: cap; position: relative; z-index: 1; margin: 0; padding: 1.4cqw 2cqw; border-radius: .4cqw; background: var(--tb-banner); color: var(--tb-note-text); font-size: 2.2cqw; font-weight: 700; line-height: 1.35; text-align: center; }
+.tb-chalk-eraser { position: absolute; left: 14.5cqw; bottom: 0; width: 13cqw; height: 5.5cqw; border-radius: .5cqw .5cqw 0 0; background: linear-gradient(color-mix(in srgb, var(--tb-board-frame) 80%, #fff) 0 62%, color-mix(in srgb, var(--tb-board-frame) 55%, #000) 62%); box-shadow: 0 -.4cqw 1.2cqw rgba(0,0,0,.3); }
+.tb-chalk-stick { position: absolute; left: 29cqw; bottom: .3cqw; width: 10cqw; height: 1.3cqw; border-radius: 1cqw; background: var(--tb-chalk); box-shadow: 0 .3cqw .8cqw rgba(0,0,0,.35); transform: rotate(-2deg); }
+.tb-chalk-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
+.tb-chalk-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--tb-muted); font-size: 10px; }
 .tb-chalk-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .tb-chalk-legend i { width: 9px; height: 9px; border-radius: 2px; }
-@container (min-width: 600px) {
-  .tb-chalk-surface { grid-template-columns: 1.15fr 1fr 1fr 1.3fr 1fr 1fr 1.15fr; grid-template-areas: "gl title title title title title gr" "gl bl cl r cr br gr" "gl cap cap cap cap cap gr"; align-items: center; padding: 16px 12px; }
-  .tb-chalk-notes, .tb-chalk-givers .tb-chalk-notes { display: flex; flex-direction: column; align-items: center; }
-  .tb-chalk-title { font-size: 17px; padding: 10px 30px; }
-}
+.tb-chalk-zoom { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid var(--tb-border); border-radius: 9px; background: transparent; color: var(--tb-lime); font-size: 10px; font-weight: 800; cursor: pointer; }
 
 /* ---- Admin colour settings ---- */
 .tb-admin { max-width: 720px; margin: 0 auto; padding: 22px 18px 120px; }

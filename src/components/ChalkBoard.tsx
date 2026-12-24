@@ -1,3 +1,6 @@
+import { ZoomIn, ZoomOut } from "lucide-react";
+import { useState } from "react";
+
 type Locale = "uz" | "ru";
 type NoteKind = "giver" | "builder" | "creator" | "receiver";
 
@@ -8,6 +11,8 @@ const labels = {
     creator: "Yaratuvchi",
     receiver: "Qabul qiluvchi",
     you: "Siz",
+    zoomIn: "Kattalashtirish",
+    zoomOut: "Kichraytirish",
     caption: "Bu taxta ko‘rgazmali namuna: joylar qanday to‘lishini ko‘rsatadi. Pul yig‘ilmaydi va to‘lanmaydi.",
   },
   ru: {
@@ -16,6 +21,8 @@ const labels = {
     creator: "Создатель",
     receiver: "Получатель",
     you: "Вы",
+    zoomIn: "Увеличить",
+    zoomOut: "Уменьшить",
     caption: "Эта доска — наглядный пример: показывает, как заполняются места. Деньги не собираются и не выплачиваются.",
   },
 } as const;
@@ -63,6 +70,7 @@ function Group({ area, label, kind, names, start, youIndex, you, givers = false 
 
 /** A board drawn as a chalkboard: 8 givers, 4 builders, 2 creators and 1 receiver. */
 export function ChalkBoard({ title, filledGivers, viewerRole, locale }: { title: string; filledGivers: number; viewerRole: string; locale: Locale }) {
+  const [zoomed, setZoomed] = useState(false);
   const t = labels[locale];
   const youKind = roleKinds[viewerRole];
   const givers = giverNames.map((name, index) => (index < filledGivers ? name : undefined));
@@ -71,26 +79,41 @@ export function ChalkBoard({ title, filledGivers, viewerRole, locale }: { title:
 
   return (
     <>
-      <div className="tb-chalk" data-testid="chalk-board">
-        <div className="tb-chalk-surface">
-          <div className="tb-chalk-title">{title}</div>
-          <Group area="gl" label={t.giver} kind="giver" names={givers.slice(0, 4)} start={1} youIndex={youAt("giver")} you={t.you} givers />
-          <Group area="bl" label={t.builder} kind="builder" names={builderNames.slice(0, 2)} start={1} youIndex={youAt("builder")} you={t.you} />
-          <Group area="cl" label={t.creator} kind="creator" names={creatorNames.slice(0, 1)} start={1} youIndex={youAt("creator")} you={t.you} />
-          <div className="tb-chalk-group" style={{ gridArea: "r" }}>
-            <Note kind="receiver" role={t.receiver} name={receiverName} {...(youKind === "receiver" ? { you: t.you } : {})} />
+      <div className="tb-chalk-scroll">
+        <div className={`tb-chalk ${zoomed ? "tb-chalk-zoomed" : ""}`} data-testid="chalk-board">
+          <div className="tb-chalk-frame">
+            <div className="tb-chalk-surface">
+              <svg className="tb-chalk-arrows" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M14 7 C 21 9, 27 13, 30 21 M30 21 l-3.2 -1.4 M30 21 l.4 -3.4" />
+                <path d="M86 7 C 79 9, 73 13, 70 21 M70 21 l3.2 -1.4 M70 21 l-.4 -3.4" />
+              </svg>
+              <div className="tb-chalk-title">{title}</div>
+              <Group area="gl" label={t.giver} kind="giver" names={givers.slice(0, 4)} start={1} youIndex={youAt("giver")} you={t.you} givers />
+              <Group area="bl" label={t.builder} kind="builder" names={builderNames.slice(0, 2)} start={1} youIndex={youAt("builder")} you={t.you} />
+              <Group area="cl" label={t.creator} kind="creator" names={creatorNames.slice(0, 1)} start={1} youIndex={youAt("creator")} you={t.you} />
+              <div className="tb-chalk-group" style={{ gridArea: "r" }}>
+                <Note kind="receiver" role={t.receiver} name={receiverName} {...(youKind === "receiver" ? { you: t.you } : {})} />
+              </div>
+              <Group area="cr" label={t.creator} kind="creator" names={creatorNames.slice(1)} start={2} youIndex={0} you={t.you} />
+              <Group area="br" label={t.builder} kind="builder" names={builderNames.slice(2)} start={3} youIndex={0} you={t.you} />
+              <Group area="gr" label={t.giver} kind="giver" names={givers.slice(4)} start={5} youIndex={0} you={t.you} givers />
+              <p className="tb-chalk-caption">{t.caption}</p>
+              <i className="tb-chalk-eraser" />
+              <i className="tb-chalk-stick" />
+            </div>
           </div>
-          <Group area="cr" label={t.creator} kind="creator" names={creatorNames.slice(1)} start={2} youIndex={0} you={t.you} />
-          <Group area="br" label={t.builder} kind="builder" names={builderNames.slice(2)} start={3} youIndex={0} you={t.you} />
-          <Group area="gr" label={t.giver} kind="giver" names={givers.slice(4)} start={5} youIndex={0} you={t.you} givers />
-          <p className="tb-chalk-caption">{t.caption}</p>
         </div>
       </div>
-      <div className="tb-chalk-legend">
-        <span><i style={{ background: "var(--tb-note-giver)" }} />{t.giver} · 8</span>
-        <span><i style={{ background: "var(--tb-note-builder)" }} />{t.builder} · 4</span>
-        <span><i style={{ background: "var(--tb-note-creator)" }} />{t.creator} · 2</span>
-        <span><i style={{ background: "var(--tb-note-receiver)" }} />{t.receiver} · 1</span>
+      <div className="tb-chalk-tools">
+        <div className="tb-chalk-legend">
+          <span><i style={{ background: "var(--tb-note-giver)" }} />{t.giver} · 8</span>
+          <span><i style={{ background: "var(--tb-note-builder)" }} />{t.builder} · 4</span>
+          <span><i style={{ background: "var(--tb-note-creator)" }} />{t.creator} · 2</span>
+          <span><i style={{ background: "var(--tb-note-receiver)" }} />{t.receiver} · 1</span>
+        </div>
+        <button type="button" className="tb-chalk-zoom" onClick={() => setZoomed((current) => !current)}>
+          {zoomed ? <ZoomOut size={14} /> : <ZoomIn size={14} />} {zoomed ? t.zoomOut : t.zoomIn}
+        </button>
       </div>
     </>
   );
