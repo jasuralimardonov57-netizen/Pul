@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createHash, timingSafeEqual } from "crypto";
 import { z } from "zod";
 
-import { buildStartReply } from "@/lib/telegram-bot";
+import { createAdminToken, isAdminUsername, safeEqual, webhookSecretFromEnv } from "@/lib/admin-token";
+import { buildAdminDeniedReply, buildAdminReply, buildStartReply } from "@/lib/telegram-bot";
 
 const updateSchema = z.object({
   update_id: z.number(),
@@ -10,32 +10,22 @@ const updateSchema = z.object({
     .object({
       chat: z.object({ id: z.number(), type: z.string() }),
       from: z
-        .object({ first_name: z.string().optional(), language_code: z.string().optional() })
+        .object({
+          first_name: z.string().optional(),
+          language_code: z.string().optional(),
+          username: z.string().optional(),
+        })
         .optional(),
       text: z.string().optional(),
     })
     .optional(),
 });
 
-function deriveWebhookSecret(telegramApiKey: string): string {
-  return createHash("sha256").update(`telegram-webhook:${telegramApiKey}`).digest("base64url");
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
-}
-
 export const Route = createFileRoute("/api/public/telegram/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Lovable hosting derives the secret from the Telegram connection; other hosts (Railway) set it directly.
-        const telegramApiKey = process.env["TELEGRAM_API_KEY"];
-        const expectedSecret =
-          process.env["TELEGRAM_WEBHOOK_SECRET"] ??
-          (telegramApiKey ? deriveWebhookSecret(telegramApiKey) : undefined);
+        const expectedSecret = webhookSecretFromEnv(process.env);
         if (!expectedSecret) {
           console.error("Telegram webhook: no webhook secret is configured");
           return new Response("Not configured", { status: 500 });
@@ -54,8 +44,18 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
           return Response.json({ ok: true, ignored: true });
         }
 
+        const appUrl = process.env["MINI_APP_URL"] ?? new URL(request.url).origin;
+
+        // The secret check above proves this update came from Telegram, so the username is genuine.
+        if (/^\/admin(@\w+)?(\s|$)/.test(message.text ?? "")) {
+          const adminReply = isAdminUsername(message.from?.username, process.env["ADMIN_TELEGRAM_USERNAMES"])
+            ? buildAdminReply({ appUrl, token: createAdminToken(expectedSecret, Date.now()) })
+            : buildAdminDeniedReply();
+          return Response.json({ method: "sendMessage", chat_id: message.chat.id, ...adminReply });
+        }
+
         const reply = buildStartReply({
-          appUrl: process.env["MINI_APP_URL"] ?? new URL(request.url).origin,
+          appUrl,
           ...(message.from?.first_name ? { firstName: message.from.first_name } : {}),
           ...(message.from?.language_code ? { languageCode: message.from.language_code } : {}),
         });

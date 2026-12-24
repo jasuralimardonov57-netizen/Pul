@@ -50,3 +50,5 @@ Common findings:
 
 - The Mini App screen lives in `src/components/TaxtaApp.tsx` with its `tb-` styles at the end of `src/styles.css`; it was ported as-is from the original Manus project, so keep that look unless asked to change it.
 - Railway runs the same code as a Node-style server: `railway.json` sets the commands and the Railway service sets `NITRO_PRESET=node-server`; do not change the build target in `vite.config.ts`, Lovable hosting needs the default.
+- Colours come from the `app_themes` row and are applied as `--tb-*` variables (`src/lib/theme.ts`); new `tb-` styles must use those variables, not literal colours, so the admin's palette reaches them.
+- Theme writes go through the `save_app_theme` database function with `THEME_WRITE_KEY`, never the service role: Railway has no service role key.

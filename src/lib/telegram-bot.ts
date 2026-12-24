@@ -29,3 +29,19 @@ export function buildStartReply({ appUrl, firstName, languageCode }: StartReplyI
     },
   };
 }
+
+/** The answer to /admin for the admin: a button that opens the colour settings with a 12-hour link. */
+export function buildAdminReply({ appUrl, token }: { appUrl: string; token: string }) {
+  const url = `${appUrl.replace(/\/$/, "")}/admin?t=${encodeURIComponent(token)}`;
+  return {
+    text: "Ranglar sozlamasi. Havola 12 soat ishlaydi, uni hech kimga yubormang.",
+    reply_markup: {
+      inline_keyboard: [[{ text: "Ranglarni sozlash", web_app: { url } }]],
+    },
+  };
+}
+
+/** The answer to /admin for everyone else. */
+export function buildAdminDeniedReply() {
+  return { text: "Bu buyruq faqat admin uchun." };
+}
