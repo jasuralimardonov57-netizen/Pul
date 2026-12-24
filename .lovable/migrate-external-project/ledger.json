@@ -1,0 +1,13 @@
+[
+  {"capability":"code: Mini App UI (dashboard, boards, activity, profile, create/join sheets, board detail, 12-stage demo ladder, uz/ru toggle)","source":"client/src/pages/Home.tsx, client/src/index.css","outcome":"migrate","status":"verified","next_action":"none"},
+  {"capability":"schema: users table","source":"drizzle/schema.ts (Manus starter template)","outcome":"not carried over: backs Manus OAuth only, no app call sites","status":"pending user acceptance","next_action":"Recreate in Lovable Cloud when Telegram identity and saved boards are built"},
+  {"capability":"records","source":"no export attached; app UI uses local sample data only","outcome":"none to import","status":"pending user acceptance","next_action":"User confirms the Manus project holds no data they need"},
+  {"capability":"auth identities / authorization","source":"server/_core/oauth.ts, useAuth.ts (Manus OAuth, unused by Home.tsx)","outcome":"dropped with Manus runtime; replace with Telegram initData validation when backend is built","status":"pending","next_action":"Build Telegram sign-in on Lovable Cloud"},
+  {"capability":"uploaded file bytes / storage","source":"server/storage.ts (template helper, no call sites)","outcome":"absent","status":"verified","next_action":"none"},
+  {"capability":"external providers (LLM, image generation, maps, voice, notifications)","source":"server/_core/* template helpers, no call sites","outcome":"absent","status":"verified","next_action":"none"},
+  {"capability":"public endpoints","source":"/api/health, /api/platform/config.js, /api/oauth/*, /manus-storage/* (Manus runtime only)","outcome":"not carried over","status":"verified","next_action":"none"},
+  {"capability":"Telegram bot, webhooks, Click/Payme payments","source":"documentation only (telegram-payment-architecture.md); no code in archive","outcome":"not in source","status":"pending","next_action":"User decides what the bot should do; bot token added through the secure secret form"},
+  {"capability":"schedules","source":"none","outcome":"absent","status":"verified","next_action":"none"},
+  {"capability":"secrets","source":"MANUS_* platform variables only","outcome":"not requested (platform metadata)","status":"verified","next_action":"none"},
+  {"capability":"cutover / hosting","source":"Manus hosting; user wants GitHub + Railway","outcome":"pending","status":"pending","next_action":"User connects GitHub in Project settings → Git"}
+]
