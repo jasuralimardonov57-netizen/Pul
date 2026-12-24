@@ -49,3 +49,4 @@ Common findings:
 ## Project structure
 
 - The Mini App screen lives in `src/components/TaxtaApp.tsx` with its `tb-` styles at the end of `src/styles.css`; it was ported as-is from the original Manus project, so keep that look unless asked to change it.
+- Railway runs the same code as a Node-style server: `railway.json` sets the commands and the Railway service sets `NITRO_PRESET=node-server`; do not change the build target in `vite.config.ts`, Lovable hosting needs the default.
