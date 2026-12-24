@@ -2,11 +2,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { ThemeEditor } from "@/components/ThemeEditor";
-import { themeQuery } from "@/lib/theme-query";
+import { settingsQuery } from "@/lib/theme-query";
 import { checkAdminAccess } from "@/lib/theme.functions";
 
-const title = "TaxtaBot — Ranglar sozlamasi";
-const description = "TaxtaBot Mini App ranglarini admin o‘zgartiradigan sahifa";
+const title = "TaxtaBot — Admin sozlamalari";
+const description = "TaxtaBot Mini App ranglari va doska yozuvini admin o‘zgartiradigan sahifa";
 
 export const Route = createFileRoute("/admin")({
   validateSearch: (search: Record<string, unknown>): { t?: string } => {
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin")({
   loader: async ({ context, deps }) => {
     const [access] = await Promise.all([
       checkAdminAccess({ data: deps.token ? { token: deps.token } : {} }),
-      context.queryClient.ensureQueryData(themeQuery),
+      context.queryClient.ensureQueryData(settingsQuery),
     ]);
     return access;
   },
@@ -40,9 +40,9 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const { allowed } = Route.useLoaderData();
   const { t: token } = Route.useSearch();
-  const { data: theme } = useSuspenseQuery(themeQuery);
+  const { data: settings } = useSuspenseQuery(settingsQuery);
   if (!allowed || !token) return <AdminLocked />;
-  return <ThemeEditor initial={theme} token={token} />;
+  return <ThemeEditor initial={settings} token={token} />;
 }
 
 function AdminLocked() {
@@ -50,7 +50,7 @@ function AdminLocked() {
     <div className="tb-app-shell">
       <div className="tb-admin-locked">
         <h1>Bu sahifa faqat admin uchun</h1>
-        <p>Ranglarni o‘zgartirish uchun Telegramda botga /admin deb yozing va kelgan tugmani bosing. Havola 12 soat ishlaydi.</p>
+        <p>Sozlamalarni o‘zgartirish uchun Telegramda botga /admin deb yozing va kelgan tugmani bosing. Havola 12 soat ishlaydi.</p>
         <Link to="/">Mini appga qaytish</Link>
       </div>
     </div>

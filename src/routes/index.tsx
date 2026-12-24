@@ -3,13 +3,13 @@ import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-route
 
 import { TaxtaApp } from "@/components/TaxtaApp";
 import { themeCss } from "@/lib/theme";
-import { themeQuery } from "@/lib/theme-query";
+import { settingsQuery } from "@/lib/theme-query";
 
 const title = "TaxtaBot — Hamkorlik taxtalari";
 const description = "TaxtaBot — Telegram uchun hamkorlik taxtalari Mini App";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(themeQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(settingsQuery),
   head: () => ({
     meta: [
       { title },
@@ -23,20 +23,24 @@ export const Route = createFileRoute("/")({
   component: Home,
   // The app still opens in its built-in colours when the saved ones cannot be loaded.
   errorComponent: HomeError,
-  notFoundComponent: TaxtaApp,
+  notFoundComponent: HomeFallback,
 });
 
 function Home() {
-  const { data: theme } = useSuspenseQuery(themeQuery);
+  const { data: settings } = useSuspenseQuery(settingsQuery);
   return (
     <>
-      <style>{themeCss(theme)}</style>
-      <TaxtaApp />
+      <style>{themeCss(settings.theme)}</style>
+      <TaxtaApp boardCaption={settings.boardCaption} />
     </>
   );
 }
 
 function HomeError({ error }: ErrorComponentProps) {
   console.error(error);
+  return <TaxtaApp />;
+}
+
+function HomeFallback() {
   return <TaxtaApp />;
 }

@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 
-import { DEFAULT_THEME, resolveTheme, type Theme } from "./theme";
+import { DEFAULT_SETTINGS, cleanCaption, resolveTheme, type AppSettings } from "./theme";
 
 function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -24,29 +24,34 @@ function publicClient() {
   });
 }
 
-/** The saved colours, or the built-in look when the database cannot be reached. */
-export async function fetchTheme(): Promise<Theme> {
+/** The saved settings, or the built-in look when the database cannot be reached. */
+export async function fetchSettings(): Promise<AppSettings> {
   const client = publicClient();
-  if (!client) return DEFAULT_THEME;
-  const { data, error } = await client.from("app_themes").select("colors").eq("id", "default").maybeSingle();
+  if (!client) return DEFAULT_SETTINGS;
+  const { data, error } = await client.from("app_themes").select("colors, board_caption").eq("id", "default").maybeSingle();
   if (error) {
-    console.error("Theme read failed:", error.message);
-    return DEFAULT_THEME;
+    console.error("Settings read failed:", error.message);
+    return DEFAULT_SETTINGS;
   }
-  return resolveTheme(data?.colors);
+  return { theme: resolveTheme(data?.colors), boardCaption: cleanCaption(data?.board_caption) };
 }
 
-/** Saves the colours. The caller must already have verified the admin. */
-export async function writeTheme(theme: Theme): Promise<boolean> {
+/** Saves the colours and the board caption. The caller must already have verified the admin. */
+export async function writeSettings(settings: AppSettings): Promise<boolean> {
   const client = publicClient();
   const writeKey = process.env["THEME_WRITE_KEY"];
   if (!client || !writeKey) {
-    console.error("Theme save: backend address or THEME_WRITE_KEY is not configured");
+    console.error("Settings save: backend address or THEME_WRITE_KEY is not configured");
     return false;
   }
-  const { error } = await client.rpc("save_app_theme", { p_key: writeKey, p_colors: theme });
-  if (error) {
-    console.error("Theme save failed:", error.message);
+  const colours = await client.rpc("save_app_theme", { p_key: writeKey, p_colors: settings.theme });
+  if (colours.error) {
+    console.error("Theme save failed:", colours.error.message);
+    return false;
+  }
+  const caption = await client.rpc("save_board_caption", { p_key: writeKey, p_caption: settings.boardCaption });
+  if (caption.error) {
+    console.error("Caption save failed:", caption.error.message);
     return false;
   }
   return true;

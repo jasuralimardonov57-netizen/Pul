@@ -16,17 +16,20 @@ export type Database = {
     Tables: {
       app_themes: {
         Row: {
+          board_caption: string | null
           colors: NonNullable<Json>
           id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          board_caption?: string | null
           colors?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
         Update: {
+          board_caption?: string | null
           colors?: NonNullable<Json>
           id?: string
           updated_at?: string
@@ -56,6 +59,10 @@ export type Database = {
     Functions: {
       save_app_theme: {
         Args: { p_colors: Json; p_key: string }
+        Returns: undefined
+      }
+      save_board_caption: {
+        Args: { p_caption: string; p_key: string }
         Returns: undefined
       }
     }

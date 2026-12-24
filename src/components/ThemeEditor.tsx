@@ -6,8 +6,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ChalkBoard } from "@/components/ChalkBoard";
-import { DEFAULT_THEME, THEME_FIELDS, isHexColor, themeCss, type Theme, type ThemeGroup, type ThemeKey } from "@/lib/theme";
-import { saveTheme } from "@/lib/theme.functions";
+import { BOARD_CAPTION_MAX, DEFAULT_THEME, THEME_FIELDS, cleanCaption, isHexColor, themeCss, type AppSettings, type Theme, type ThemeGroup, type ThemeKey } from "@/lib/theme";
+import { saveSettings } from "@/lib/theme.functions";
 
 const groups: { id: ThemeGroup; title: string }[] = [
   { id: "app", title: "Ilova ranglari" },
@@ -18,24 +18,25 @@ function sameTheme(a: Theme, b: Theme) {
   return THEME_FIELDS.every((field) => a[field.key] === b[field.key]);
 }
 
-export function ThemeEditor({ initial, token }: { initial: Theme; token: string }) {
+export function ThemeEditor({ initial, token }: { initial: AppSettings; token: string }) {
   const queryClient = useQueryClient();
-  const save = useServerFn(saveTheme);
+  const save = useServerFn(saveSettings);
   const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState(initial);
+  const [draft, setDraft] = useState(initial.theme);
+  const [caption, setCaption] = useState(initial.boardCaption);
   // What is typed in the hex boxes; only complete #RRGGBB values reach the draft.
   const [typed, setTyped] = useState<Partial<Record<ThemeKey, string>>>({});
 
   const mutation = useMutation({
-    mutationFn: (colors: Theme) => save({ data: { token, colors } }),
-    onSuccess: async (result, colors) => {
+    mutationFn: (settings: AppSettings) => save({ data: { token, colors: settings.theme, boardCaption: settings.boardCaption } }),
+    onSuccess: async (result, settings) => {
       if (!result.ok) {
         toast.error(result.reason === "forbidden" ? "Havola eskirgan. Botga /admin yozib, yangisini oling." : "Saqlab bo‘lmadi. Birozdan keyin urinib ko‘ring.");
         return;
       }
-      setSaved(colors);
-      await queryClient.invalidateQueries({ queryKey: ["theme"] });
-      toast.success("Ranglar saqlandi");
+      setSaved(settings);
+      await queryClient.invalidateQueries({ queryKey: ["settings"] });
+      toast.success("Saqlandi");
     },
     onError: () => toast.error("Saqlab bo‘lmadi. Birozdan keyin urinib ko‘ring."),
   });
@@ -50,13 +51,21 @@ export function ThemeEditor({ initial, token }: { initial: Theme; token: string 
     setTyped({});
   };
 
+  const unchanged = sameTheme(draft, saved.theme) && cleanCaption(caption) === saved.boardCaption;
+
   return (
     <div className="tb-app-shell">
       <style>{themeCss(draft)}</style>
       <main className="tb-admin">
         <p className="tb-eyebrow">TaxtaBot · Admin</p>
-        <h1>Ranglar sozlamasi</h1>
-        <p className="tb-admin-lead">Rangni o‘zgartirsangiz, pastdagi namuna darhol yangilanadi. Hamma foydalanuvchilar uchun kuchga kirishi uchun «Saqlash»ni bosing.</p>
+        <h1>Admin sozlamalari</h1>
+        <p className="tb-admin-lead">Rang yoki yozuvni o‘zgartirsangiz, pastdagi namuna darhol yangilanadi. Hamma foydalanuvchilar uchun kuchga kirishi uchun «Saqlash»ni bosing.</p>
+
+        <section className="tb-admin-group">
+          <h2>Doskadagi yashil yozuv</h2>
+          <textarea className="tb-admin-caption" aria-label="Doskadagi yashil yozuv" value={caption} maxLength={BOARD_CAPTION_MAX} placeholder="Doskaning pastidagi yashil to‘rtburchakda chiqadigan matn" onChange={(event) => setCaption(event.target.value)} />
+          <p className="tb-admin-count">{caption.length}/{BOARD_CAPTION_MAX}</p>
+        </section>
 
         {groups.map((group) => (
           <section className="tb-admin-group" key={group.id}>
@@ -78,7 +87,7 @@ export function ThemeEditor({ initial, token }: { initial: Theme; token: string 
 
         <section className="tb-admin-preview">
           <p className="tb-eyebrow">Namuna</p>
-          <ChalkBoard title="Boshlang‘ich taxta" filledGivers={5} viewerRole="Yaratuvchi" locale="uz" />
+          <ChalkBoard title="Boshlang‘ich taxta" viewerRole="Yaratuvchi" locale="uz" caption={cleanCaption(caption)} />
           <div className="tb-admin-sample">
             <button type="button" className="tb-primary-button">Tugma</button>
             <span className="tb-status-pill tb-status-open">Ochiq</span>
@@ -91,7 +100,7 @@ export function ThemeEditor({ initial, token }: { initial: Theme; token: string 
 
       <div className="tb-admin-bar">
         <button type="button" className="tb-secondary-button" onClick={reset} disabled={sameTheme(draft, DEFAULT_THEME)}><RotateCcw size={16} /> Asl ranglar</button>
-        <button type="button" className="tb-primary-button" onClick={() => mutation.mutate(draft)} disabled={mutation.isPending || sameTheme(draft, saved)}><Check size={17} /> {mutation.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
+        <button type="button" className="tb-primary-button" onClick={() => mutation.mutate({ theme: draft, boardCaption: cleanCaption(caption) })} disabled={mutation.isPending || unchanged}><Check size={17} /> {mutation.isPending ? "Saqlanmoqda…" : "Saqlash"}</button>
       </div>
     </div>
   );

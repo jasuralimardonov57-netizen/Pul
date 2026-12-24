@@ -13,7 +13,6 @@ export const THEME_FIELDS = [
   { key: "boardFrame", cssVar: "--tb-board-frame", label: "Doska ramkasi", group: "board" },
   { key: "chalk", cssVar: "--tb-chalk", label: "Bo'r yozuvi", group: "board" },
   { key: "banner", cssVar: "--tb-banner", label: "Sarlavha lentasi", group: "board" },
-  { key: "noteGiver", cssVar: "--tb-note-giver", label: "Beruvchi qog'ozi", group: "board" },
   { key: "noteBuilder", cssVar: "--tb-note-builder", label: "Quruvchi qog'ozi", group: "board" },
   { key: "noteCreator", cssVar: "--tb-note-creator", label: "Yaratuvchi qog'ozi", group: "board" },
   { key: "noteReceiver", cssVar: "--tb-note-receiver", label: "Qabul qiluvchi qog'ozi", group: "board" },
@@ -36,7 +35,6 @@ export const DEFAULT_THEME: Theme = {
   boardFrame: "#c9a36b",
   chalk: "#f4f1e6",
   banner: "#4ccf3a",
-  noteGiver: "#c9c8ea",
   noteBuilder: "#7ed957",
   noteCreator: "#ffc531",
   noteReceiver: "#ff5b5b",
@@ -64,4 +62,16 @@ export function resolveTheme(raw: unknown): Theme {
 /** The stylesheet rule that applies a theme to the whole Mini App. */
 export function themeCss(theme: Theme): string {
   return `:root{${THEME_FIELDS.map((field) => `${field.cssVar}:${theme[field.key]}`).join(";")}}`;
+}
+
+export const BOARD_CAPTION_MAX = 300;
+
+/** Everything the admin can change: the colours and the text in the board's green box. */
+export type AppSettings = { theme: Theme; boardCaption: string };
+
+export const DEFAULT_SETTINGS: AppSettings = { theme: DEFAULT_THEME, boardCaption: "" };
+
+/** The admin's caption, trimmed and cut to the allowed length. */
+export function cleanCaption(raw: unknown): string {
+  return typeof raw === "string" ? raw.trim().slice(0, BOARD_CAPTION_MAX) : "";
 }

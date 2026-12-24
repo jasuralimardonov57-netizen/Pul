@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createAdminToken, isAdminUsername, verifyAdminToken } from "@/lib/admin-token";
 import { buildAdminReply } from "@/lib/telegram-bot";
-import { DEFAULT_THEME, resolveTheme, themeCss } from "@/lib/theme";
+import { BOARD_CAPTION_MAX, DEFAULT_THEME, cleanCaption, resolveTheme, themeCss } from "@/lib/theme";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -40,5 +40,12 @@ describe("admin colour settings", () => {
     expect(theme.bg).toBe(DEFAULT_THEME.bg);
     expect(theme.card).toBe(DEFAULT_THEME.card);
     expect(themeCss(theme)).toContain("--tb-lime:#ff0000");
+  });
+
+  it("trims the admin's board text and cuts it at 300 characters", () => {
+    expect(BOARD_CAPTION_MAX).toBe(300);
+    expect(cleanCaption("  Salom  ")).toBe("Salom");
+    expect(cleanCaption("a".repeat(400))).toHaveLength(300);
+    expect(cleanCaption(null)).toBe("");
   });
 });

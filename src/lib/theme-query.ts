@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { getTheme } from "./theme.functions";
+import { getSettings } from "./theme.functions";
 
-export const themeQuery = queryOptions({ queryKey: ["theme"], queryFn: () => getTheme() });
+export const settingsQuery = queryOptions({ queryKey: ["settings"], queryFn: () => getSettings() });
